@@ -1,0 +1,116 @@
+[package]
+name = "git"
+namespace = "git"
+version = "0.1.0"
+description = "Safe local Git inspection and writes, including managed linked worktrees."
+prompt = """
+### tools.git
+Namespace: tools.git
+Available tools: repo_info, status, log, diff, show, branch_list, worktree_list, stage, commit, branch_create, branch_delete, merge, worktree_create, worktree_remove
+
+Purpose:
+  Safe local Git reads and writes for this workspace, including managed
+  worktrees under .automata/worktrees, via fixed argv without a shell.
+
+When to use / when not to use:
+  Use for status, logs, diffs, staging explicit paths, commits, branches,
+  clean merges and managed worktrees. Do not use for push, fetch, pull,
+  clone, rebase, reset, stash, clean, amend, force or --no-verify; those are
+  refused. It is not a shell.
+
+How to use:
+  Paths are workspace-relative and stay inside the repo. repo_info(path=".")
+  returns toplevel, branch, head, upstream, operation and dirty.
+  status(path=".", limit=200) returns entries, clean and truncated.
+  log(path=".", rev="HEAD", limit=20, paths=None) lists commits.
+  diff(path=".", from_rev, to_rev, staged, paths, context=3, max_chars=12000)
+  and show(path=".", rev="HEAD", max_chars=12000) return changes and a
+  bounded patch. stage(path=".", paths=[...]) uses literal pathspecs;
+  commit(path=".", message="...") runs a normal commit so hooks apply.
+  branch_create(path, name, start="HEAD") does not switch; branch_delete(path,
+  name) deletes only a merged, unchecked-out branch. merge(path, branch,
+  message=None, no_ff=False) needs a clean worktree and leaves conflicts
+  with paths. worktree_create(name, path=".", base="HEAD", branch=None,
+  detach=False) creates .automata/worktrees/<name>; worktree_remove(name,
+  path=".", delete_branch=False) removes clean managed worktrees, refusing
+  locked worktrees or delete_branch=True on an unmerged branch. Example:
+  tools.git.diff(from_rev="HEAD~1", to_rev="HEAD", paths=["src/lib.rs"]).
+
+Good practices:
+- Call repo_info and status before writes; check truncated.
+- Pass commit and merge messages that satisfy the project checker.
+- Delete a worktree branch only after it is merged into main HEAD.
+
+Bad practices:
+- Do not pass option-looking revisions, branches or paths.
+- Do not merge into a dirty worktree or hand-edit conflicts.
+- Do not expect network or history-rewriting operations.
+
+Limits and refusals:
+  Timeout 10s; status limit 1..1000; log limit 1..200; diff context 0..100;
+  max_chars 100..50000; worktree names are lowercase slugs up to 48 chars
+  without leading dot/dash or "..", and not ending in "." or ".lock".
+  Invalid paths, unknown worktrees, dirty removals and refused tokens raise
+  ValueError; merge conflicts raise RuntimeError with paths.
+"""
+
+[tools.repo_info]
+entry = "git_tool:repo_info"
+description = "Report repository top level, branch, HEAD, upstream and in-progress operation."
+
+[tools.status]
+entry = "git_tool:status"
+description = "Report structured staged, unstaged, untracked and conflicted paths."
+
+[tools.log]
+entry = "git_tool:log"
+description = "List commits newest first with author, time and parents."
+
+[tools.diff]
+entry = "git_tool:diff"
+description = "Show bounded patch text and per-file changes for commits or the working tree."
+
+[tools.show]
+entry = "git_tool:show"
+description = "Show one commit's metadata and bounded patch."
+
+[tools.branch_list]
+entry = "git_tool:branch_list"
+description = "List local branches with head, upstream and checked-out worktree."
+
+[tools.worktree_list]
+entry = "git_tool:worktree_list"
+description = "List registered worktrees with branch, detach, lock and managed flags."
+
+[tools.stage]
+entry = "git_tool:stage"
+description = "Stage explicit workspace-relative paths with literal pathspecs."
+
+[tools.commit]
+entry = "git_tool:commit"
+description = "Create a normal commit so project hooks and signing apply."
+
+[tools.branch_create]
+entry = "git_tool:branch_create"
+description = "Create a local branch from a validated commit without switching."
+
+[tools.branch_delete]
+entry = "git_tool:branch_delete"
+description = "Delete a fully merged, unchecked-out local branch."
+
+[tools.merge]
+entry = "git_tool:merge"
+description = "Merge a branch into a clean worktree, leaving conflicts in place with paths."
+
+[tools.worktree_create]
+entry = "git_tool:worktree_create"
+description = "Create a linked worktree under .automata/worktrees with a branch or detached HEAD."
+
+[tools.worktree_remove]
+entry = "git_tool:worktree_remove"
+description = "Remove a clean managed worktree, optionally deleting its merged branch."
+
+[permissions]
+filesystem = ["read:.", "write:.git", "write:.automata/worktrees"]
+network = false
+subprocess = true
