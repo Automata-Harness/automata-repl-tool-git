@@ -4,8 +4,8 @@ namespace = "git"
 version = "0.1.0"
 description = "Safe local Git inspection and writes, including managed linked worktrees."
 prompt = """
-### tools.git
-Namespace: tools.git
+### automata.git
+Namespace: automata.git
 Available tools: repo_info, status, log, diff, show, branch_list, worktree_list, stage, commit, branch_create, branch_delete, merge, worktree_create, worktree_remove
 
 Purpose:
@@ -34,7 +34,7 @@ How to use:
   detach=False) creates .automata/worktrees/<name>; worktree_remove(name,
   path=".", delete_branch=False) removes clean managed worktrees, refusing
   locked worktrees or delete_branch=True on an unmerged branch. Example:
-  tools.git.diff(from_rev="HEAD~1", to_rev="HEAD", paths=["src/lib.rs"]).
+  automata.git.diff(from_rev="HEAD~1", to_rev="HEAD", paths=["src/lib.rs"]).
 
 Good practices:
 - Call repo_info and status before writes; check truncated.
