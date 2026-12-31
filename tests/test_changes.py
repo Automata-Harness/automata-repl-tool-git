@@ -19,7 +19,7 @@ import git_tool  # noqa: E402
 class GitChangesTests(unittest.TestCase):
     def setUp(self) -> None:
         self._cwd = os.getcwd()
-        self._tmp = tempfile.TemporaryDirectory(prefix="automata-git-changes-")
+        self._tmp = tempfile.TemporaryDirectory(prefix="replen-git-changes-")
         self.repo = Path(self._tmp.name)
         os.chdir(self.repo)
         self._git("init", "-q", "-b", "main")
