@@ -242,8 +242,7 @@ def _repo_relative(repo: Path, raw: str, *, label: str = "path") -> str:
     resolved = _safe_path(raw, label=label)
     if resolved != repo and repo not in resolved.parents:
         _fail(f"{label} `{raw}` is outside repository {_relative(repo)}")
-    rel = os.path.relpath(resolved, repo).replace(os.sep, "/")
-    return rel
+    return os.path.relpath(resolved, repo).replace(os.sep, "/")
 
 
 def _path_list(repo: Path, paths: object, *, label: str = "paths") -> list[str]:
@@ -511,10 +510,10 @@ def log(
     out = _must(repo, args, read_only=True)
     commits: list[dict[str, Any]] = []
     for record in out.split("\x1e"):
-        record = record.strip("\n")
-        if not record:
+        trimmed = record.strip("\n")
+        if not trimmed:
             continue
-        fields = record.split("\0")
+        fields = trimmed.split("\0")
         if len(fields) != 7:
             continue
         commits.append(
@@ -612,11 +611,11 @@ def _parse_patch(patch: str, max_hunks: int) -> tuple[list[dict[str, Any]], bool
                 entries.append(current)
             rest = line[len("diff --git ") :]
             old_part, separator, new_part = rest.partition(" b/")
-            old_path = old_part[2:] if old_part.startswith("a/") else old_part
+            old_path = old_part.removeprefix("a/")
             new_path = new_part if separator else old_path
             current = {
                 "path": new_path,
-                "old_path": old_path if old_path else None,
+                "old_path": old_path or None,
                 "status": "modified",
                 "binary": False,
                 "old_ranges": [],

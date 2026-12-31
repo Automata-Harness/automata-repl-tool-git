@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, cast, override
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -17,8 +17,9 @@ import git_tool  # noqa: E402
 
 
 class GitChangesTests(unittest.TestCase):
+    @override
     def setUp(self) -> None:
-        self._cwd = os.getcwd()
+        self._cwd = str(Path.cwd())
         self._tmp = tempfile.TemporaryDirectory(prefix="replen-git-changes-")
         self.repo = Path(self._tmp.name)
         os.chdir(self.repo)
@@ -37,6 +38,7 @@ class GitChangesTests(unittest.TestCase):
         (self.repo / "pkg" / "other.py").write_text("VALUE = 1\n", encoding="utf-8")
         self._commit("base")
 
+    @override
     def tearDown(self) -> None:
         os.chdir(self._cwd)
         self._tmp.cleanup()
@@ -171,7 +173,7 @@ class GitChangesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             git_tool.changes(from_rev="HEAD", max_hunks=0)
         with self.assertRaises(ValueError):
-            git_tool.changes(from_rev="HEAD", staged=cast(Any, "yes"))
+            git_tool.changes(from_rev="HEAD", staged=cast("Any", "yes"))
         with self.assertRaises(ValueError):
             git_tool.changes(from_rev="does-not-exist")
         with self.assertRaises(ValueError):
