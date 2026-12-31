@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 GIT = "git"
-MARKER = ".automata"
+MARKER = ".replen"
 WORKTREES = "worktrees"
 DEFAULT_TIMEOUT = 10.0
 MAX_OUTPUT_CHARS = 12000
@@ -1073,7 +1073,7 @@ def worktree_create(
     branch: str | None = None,
     detach: bool = False,
 ) -> dict[str, Any]:
-    """Create a linked worktree under .automata/worktrees with a branch or detached HEAD."""
+    """Create a linked worktree under .replen/worktrees with a branch or detached HEAD."""
     name = _validate_name(name)
     if not isinstance(detach, bool):
         _fail("detach must be a boolean")

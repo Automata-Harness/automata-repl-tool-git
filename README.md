@@ -1,6 +1,6 @@
-# automata-repl-tool-git
+# replen-tool-git
 
-Python REPL-Tool providing the `automata.git` namespace for safe local Git inspection and writes, including managed linked worktrees under `.automata/worktrees`.
+Python REPL-Tool providing the `replen.git` namespace for safe local Git inspection and writes, including managed linked worktrees under `.replen/worktrees`.
 
 ## Status
 
@@ -22,12 +22,12 @@ bash scripts/ci/gates.sh
 
 ## Package layout
 
-| File                   | Contents                                                                                        |
-| ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `tool.toml`            | Manifest for package `git`, namespace `automata.git`, tool declarations, prompt and permissions |
-| `git_tool.py`          | Implementation using fixed-argv Git invocations without a shell                                 |
-| `tests/`               | Manifest contract tests and structured `changes` behavior tests                                 |
-| `requirements-dev.txt` | Pinned `ruff` and `ty` versions used by the gate                                                |
+| File                   | Contents                                                                                      |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| `tool.toml`            | Manifest for package `git`, namespace `replen.git`, tool declarations, prompt and permissions |
+| `git_tool.py`          | Implementation using fixed-argv Git invocations without a shell                               |
+| `tests/`               | Manifest contract tests and structured `changes` behavior tests                               |
+| `requirements-dev.txt` | Pinned `ruff` and `ty` versions used by the gate                                              |
 
 The package exposes `repo_info`, `status`, `log`, `diff`, `changes`, `show`, `branch_list`, `worktree_list`, `stage`, `commit`, `branch_create`, `branch_delete`, `merge`, `worktree_create` and `worktree_remove`. It refuses network and history-rewriting operations such as push, fetch, pull, clone, rebase, reset, stash, clean, amend, force and `--no-verify`.
 
@@ -36,22 +36,22 @@ The package exposes `repo_info`, `status`, `log`, `diff`, `changes`, `show`, `br
 Install the package into a workspace tool layer and validate it:
 
 ```sh
-mkdir -p .automata/tools/git
-cp tool.toml git_tool.py .automata/tools/git/
-automata extensions tools validate --root .
+mkdir -p .replen/tools/git
+cp tool.toml git_tool.py .replen/tools/git/
+replen extensions tools validate --root .
 ```
 
 In a Python terminal, call the bound namespace:
 
 ```python
-automata.git.repo_info()
-automata.git.diff(from_rev="HEAD~1", to_rev="HEAD", paths=["src/lib.rs"])
+replen.git.repo_info()
+replen.git.diff(from_rev="HEAD~1", to_rev="HEAD", paths=["src/lib.rs"])
 ```
 
 ## Documentation
 
 - Manifest and tool contracts: [tool.toml](tool.toml), [git_tool.py](git_tool.py)
-- Umbrella docs: [extensions](../automata/docs/extensions.md), [repl terminals](../automata/docs/repl-terminals.md), [install](../automata/docs/install.md), [configuration](../automata/docs/configuration.md)
+- Umbrella docs: [extensions](../replen/docs/extensions.md), [repl terminals](../replen/docs/repl-terminals.md), [install](../replen/docs/install.md), [configuration](../replen/docs/configuration.md)
 
 ## Contributing
 
